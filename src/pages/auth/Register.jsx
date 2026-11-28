@@ -67,9 +67,9 @@ const Register = () => {
 
   return (
     <AuthLayout
-      breadcrumb="Cadastro de visitante"
-      title="Cadastro de visitante"
-      description="Crie sua conta de visitante."
+      breadcrumb="Cadastro de usuário"
+      title="Cadastro de usuário"
+      description="Crie sua conta aqui."
     >
       <form onSubmit={handleSubmit} noValidate>
         <AuthField
@@ -82,7 +82,7 @@ const Register = () => {
         />
         <AuthField
           id="email"
-          label="Email"
+          label="Email / Email Institucional"
           type="email"
           placeholder="Digite seu email"
           value={form.email}
@@ -123,7 +123,7 @@ const Register = () => {
           <p className="text-danger text-sm mb-4">{registerError}</p>
         )}
 
-        <Button htmlType="submit" value="Cadastrar visitante" width="w-full" />
+        <Button htmlType="submit" value="Cadastrar" width="w-full" />
       </form>
 
       <p className="mt-4 text-center">

@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+
 import AuthLayout from "../../components/auth/AuthLayout";
 import AuthField from "../../components/auth/AuthField";
 import Button from "../../components/UI/Button";
+
 import { useAuth } from "../../hooks/useAuth";
 import { isValidEmail } from "../../utils/validators";
 
@@ -24,11 +26,13 @@ const Login = () => {
   const [errors, setErrors] = useState({});
   const [loginError, setLoginError] = useState("");
 
+  const sessionExpired = location.state?.reason === "session-expired";
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const newErrors = validate(form);
@@ -37,14 +41,15 @@ const Login = () => {
 
     if (Object.keys(newErrors).length > 0) return;
 
-    const result = login(form);
+    try {
+      await login(form);
 
-    if (!result.success) {
-      setLoginError(result.message);
-      return;
+      navigate(location.state?.from ?? "/", { replace: true });
+    } catch (error) {
+      setLoginError(
+        error.response?.data?.detail || "Não foi possível realizar o login."
+      );
     }
-
-    navigate(location.state?.from ?? "/", { replace: true });
   };
 
   return (
@@ -54,6 +59,19 @@ const Login = () => {
       description="Acesse sua conta com email e senha."
     >
       <form onSubmit={handleSubmit} noValidate>
+        {sessionExpired && (
+          <div
+            role="alert"
+            className="flex gap-2 p-3 mb-4 rounded-md border border-danger/30 bg-red-50 text-danger text-sm"
+          >
+            <span className="font-medium">Sessão expirada:</span>
+
+            <span>
+              Sua sessão expirou por segurança. Entre novamente para continuar.
+            </span>
+          </div>
+        )}
+
         <AuthField
           id="email"
           label="Email"
@@ -63,6 +81,7 @@ const Login = () => {
           onChange={handleChange}
           error={errors.email}
         />
+
         <AuthField
           id="password"
           label="Senha"
@@ -73,14 +92,18 @@ const Login = () => {
           error={errors.password}
         />
 
-        {loginError && <p className="text-danger text-sm mb-4">{loginError}</p>}
+        {loginError && (
+          <p role="alert" className="text-danger text-sm mb-4">
+            {loginError}
+          </p>
+        )}
 
         <Button htmlType="submit" value="Entrar" width="w-full" />
       </form>
 
       <p className="mt-4 text-center">
         <Link to="/cadastro" className="font-semibold text-secondary">
-          Cadastre-se como visitante
+          Não possui uma conta? Cadastre-se aqui!
         </Link>
       </p>
     </AuthLayout>

@@ -7,7 +7,8 @@ import { setUnauthorizedHandler } from "../lib/axios";
 
 const initialState = {
   user: null,
-  status: "loading"
+  status: "loading",
+  reason: null
 };
 
 function authReducer(state, action) {
@@ -15,13 +16,15 @@ function authReducer(state, action) {
     case "AUTHENTICATED":
       return {
         user: action.payload,
-        status: "authenticated"
+        status: "authenticated",
+        reason: null
       };
 
     case "UNAUTHENTICATED":
       return {
         user: null,
-        status: "unauthenticated"
+        status: "unauthenticated",
+        reason: action.payload ?? null
       };
 
     case "ERROR":
@@ -40,17 +43,21 @@ export function AuthProvider({ children }) {
 
   const logoutRef = useRef(false);
 
-  const logout = useCallback(() => {
+  const logout = useCallback((reason = null) => {
     if (logoutRef.current) return;
 
     logoutRef.current = true;
 
     tokenStorage.remove();
-    dispatch({ type: "UNAUTHENTICATED" });
+
+    dispatch({
+      type: "UNAUTHENTICATED",
+      payload: reason
+    });
   }, []);
 
   useEffect(() => {
-    setUnauthorizedHandler(logout);
+    setUnauthorizedHandler(() => logout("session-expired"));
 
     return () => {
       setUnauthorizedHandler(null);
@@ -118,6 +125,7 @@ export function AuthProvider({ children }) {
   const value = {
     user: state.user,
     status: state.status,
+    reason: state.reason,
     isAuthenticated: state.status === "authenticated",
     isLoading: state.status === "loading",
     login,
