@@ -17,9 +17,6 @@ import ViewEvents from "../pages/events/ViewEvents";
 import EventPage from "../pages/events/EventPage";
 import { ProtectedRoute } from "../components/routes/ProtectedRoute";
 import SystemOverview from "../pages/admin/SystemOverview";
-import ManageInstitutions from "../pages/institutions/ManageInstitutions";
-import RegisterInstitution from "../pages/institutions/RegisterInstitution";
-import EditInstitution from "../pages/institutions/EditInstitution";
 import ManageAdvisors from "../pages/advisors/ManageAdvisors";
 import RegisterAdvisor from "../pages/advisors/RegisterAdvisor";
 import EditAdvisor from "../pages/advisors/EditAdvisor";
@@ -30,7 +27,6 @@ import MyAccount from "../pages/MyAccount";
 import ProjectOverview from "../pages/admin/ProjectOverview";
 import EventOverview from "../pages/admin/EventOverview";
 
-
 const AppRoutes = () => {
   const [projects, setProjects] = useState(mockProjects);
   const [events, setEvents] = useState(mockEvents);
@@ -39,27 +35,23 @@ const AppRoutes = () => {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Content />}>
-          <Route index element={<Home projects={projects} events={events} />} />
+          <Route index element={<Home />} />
 
           <Route element={<PublicRoute />}>
             <Route path="login" element={<Login />} />
             <Route path="cadastro" element={<Register />} />
           </Route>
+          <Route element={<ProtectedRoute />}>
+            <Route path="perfil" element={<MyAccount />} />
+          </Route>
 
           <Route path="/eventos" element={<ViewEvents events={events} />} />
           <Route path="/eventos/:id" element={<EventPage events={events} />} />
 
-          <Route
-            path="/projetos"
-            element={<ViewProjects projects={projects} />}
-          />
-          <Route
-            path="projetos/:id"
-            element={<ProjectPage projects={projects} />}
-          />
+          <Route path="/projetos" element={<ViewProjects />} />
+          <Route path="projetos/:id" element={<ProjectPage />} />
 
           <Route element={<ProtectedRoute roles={["USER", "ADMIN"]} />}>
-            <Route path="perfil" element={<MyAccount />} />
             <Route
               path="/meus-projetos"
               element={
@@ -80,32 +72,21 @@ const AppRoutes = () => {
           </Route>
 
           <Route element={<ProtectedRoute roles={["ADMIN"]} />}>
-            <Route path="admin/gestao" element={<SystemOverview />} /> 
+            <Route path="admin/gestao" element={<SystemOverview />} />
             <Route path="admin/projetos" element={<ProjectOverview />} />
             <Route path="admin/eventos" element={<EventOverview />} />
             <Route path="admin/eventos/criar" element={<CreateEvent />} />
             <Route path="admin/eventos/:id/editar" element={<EditEvent />} />
-            <Route path="admin/instituicoes" element={<ManageInstitutions />} />
+            <Route path="admin/orientadores" element={<ManageAdvisors />} />
             <Route
-              path="admin/instituicoes/cadastrar"
-              element={<RegisterInstitution />}
+              path="admin/orientadores/cadastrar"
+              element={<RegisterAdvisor />}
             />
             <Route
-              path="admin/instituicoes/:id/editar"
-              element={<EditInstitution />}
+              path="admin/orientadores/:id/editar"
+              element={<EditAdvisor />}
             />
           </Route>
-
-          {/* Orientador */}
-          <Route path="admin/orientadores" element={<ManageAdvisors />} />
-          <Route
-            path="admin/orientadores/cadastrar"
-            element={<RegisterAdvisor />}
-          />
-          <Route
-            path="admin/orientadores/:id/editar"
-            element={<EditAdvisor />}
-          />
 
           <Route path="*" element={<NotFound />} />
         </Route>

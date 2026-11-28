@@ -6,7 +6,6 @@ import Card from "../components/UI/Card";
 import { NavLink } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useApiRequest } from "../hooks/useApiRequest";
-import LoadingSpinner from "../components/UI/LoadingSpinner";
 import projectService from "../services/projectService";
 import eventService from "../services/eventService";
 import RequestState from "../components/UI/RequestState";
