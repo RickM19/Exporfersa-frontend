@@ -8,7 +8,8 @@ import { isValidEmail } from "../utils/validators";
 
 const roleLabels = {
   ADMIN: "Administrador",
-  USER: "Usuário"
+  USER: "Usuário",
+  GUEST: "Visitante"
 };
 
 const validate = ({ name, email }) => {
@@ -65,7 +66,10 @@ const MyAccount = () => {
     <div className="flex flex-col gap-8">
       <span className="text-sm text-muted">Início / Minha conta</span>
 
-      <Card width="w-full max-w-120" className="mx-auto p-6 flex flex-col items-center">
+      <Card
+        width="w-full max-w-120"
+        className="mx-auto p-6 flex flex-col items-center"
+      >
         <Avatar src={user.avatarUrl} alt={user.username} />
 
         {isEditing ? (
@@ -88,7 +92,9 @@ const MyAccount = () => {
               error={errors.email}
             />
 
-            {saveError && <p className="text-danger text-sm mb-4">{saveError}</p>}
+            {saveError && (
+              <p className="text-danger text-sm mb-4">{saveError}</p>
+            )}
 
             <div className="flex gap-2">
               <Button
