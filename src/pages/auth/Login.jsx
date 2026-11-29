@@ -27,6 +27,7 @@ const Login = () => {
   const [loginError, setLoginError] = useState("");
 
   const sessionExpired = location.state?.reason === "session-expired";
+  const registered = location.state?.registered;
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -46,8 +47,12 @@ const Login = () => {
 
       navigate(location.state?.from ?? "/", { replace: true });
     } catch (error) {
+      const problem = error.response?.data;
+
       setLoginError(
-        error.response?.data?.detail || "Não foi possível realizar o login."
+        problem?.title === "Credenciais Inválidas"
+          ? problem.detail
+          : "Não foi possível realizar o login."
       );
     }
   };
@@ -70,6 +75,12 @@ const Login = () => {
               Sua sessão expirou por segurança. Entre novamente para continuar.
             </span>
           </div>
+        )}
+
+        {registered && !loginError && (
+          <p className="text-success text-sm mb-4">
+            O cadastro foi concluído. Acesse sua conta pelo login.
+          </p>
         )}
 
         <AuthField
