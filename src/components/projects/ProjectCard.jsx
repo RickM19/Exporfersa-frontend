@@ -50,11 +50,13 @@ const ProjectCard = ({
   const currentCategory = categoryConfig[category] ?? "Categoria desconhecida";
   return (
     <div className="shadow-md rounded-xl max-w-150 overflow-hidden bg-white">
-      <img
-        src={imageUrl || defaultProjectImage}
-        alt={`Imagem do projeto ${title}`}
-        className="w-full xl:h-30 md:h-40 sm:h-50 object-cover object-center"
-      />
+      <div className="w-full xl:h-30 md:h-40 sm:h-50 flex items-center justify-center overflow-hidden">
+        <img
+          src={imageUrl || defaultProjectImage}
+          alt={`Imagem do projeto ${title}`}
+          className="w-full h-full object-cover object-center"
+        />
+      </div>
 
       <div className="p-4">
         <div className="mb-2 flex justify-between">
