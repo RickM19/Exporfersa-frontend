@@ -27,6 +27,9 @@ function authReducer(state, action) {
         reason: action.payload ?? null
       };
 
+    case "USER_UPDATED":
+      return state.user ? { ...state, user: action.payload } : state;
+
     case "ERROR":
       return {
         ...state,
@@ -88,6 +91,13 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const setUser = useCallback((user) => {
+    dispatch({
+      type: "USER_UPDATED",
+      payload: user
+    });
+  }, []);
+
   const initializeAuth = useCallback(async (signal) => {
     const token = tokenStorage.get();
 
@@ -129,6 +139,7 @@ export function AuthProvider({ children }) {
     isAuthenticated: state.status === "authenticated",
     isLoading: state.status === "loading",
     login,
+    setUser,
     logout
   };
 
