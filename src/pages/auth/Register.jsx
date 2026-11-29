@@ -3,8 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout";
 import AuthField from "../../components/auth/AuthField";
 import Button from "../../components/UI/Button";
-import { useAuth } from "../../hooks/useAuth";
-import { isValidEmail } from "../../utils/validators";
+import { useApiRequest } from "../../hooks/useApiRequest";
+import { authService } from "../../services/authService";
+import { isValidEmail, isValidPassword } from "../../utils/validators";
 
 const initialForm = {
   name: "",
@@ -19,8 +20,9 @@ const validate = (form) => {
 
   if (form.name.trim().length < 3) errors.name = "Informe seu nome.";
   if (!isValidEmail(form.email)) errors.email = "Informe um e-mail válido.";
-  if (form.password.length < 6)
-    errors.password = "A senha deve ter pelo menos 6 caracteres.";
+  if (!isValidPassword(form.password))
+    errors.password =
+      "Use 8 ou mais caracteres, com maiúscula, minúscula, número e símbolo.";
   if (form.confirmPassword !== form.password)
     errors.confirmPassword = "As senhas não coincidem.";
   if (!form.confirmData)
@@ -30,7 +32,7 @@ const validate = (form) => {
 };
 
 const Register = () => {
-  const { register } = useAuth();
+  const { execute, loading } = useApiRequest();
   const navigate = useNavigate();
 
   const [form, setForm] = useState(initialForm);
@@ -42,7 +44,7 @@ const Register = () => {
     setForm({ ...form, [name]: type === "checkbox" ? checked : value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const newErrors = validate(form);
@@ -51,18 +53,23 @@ const Register = () => {
 
     if (Object.keys(newErrors).length > 0) return;
 
-    const result = register({
-      username: form.name,
-      email: form.email,
-      password: form.password
-    });
+    try {
+      await execute(() =>
+        authService.register({
+          username: form.name.trim(),
+          email: form.email.trim(),
+          password: form.password
+        })
+      );
 
-    if (!result.success) {
-      setRegisterError(result.message);
-      return;
+      navigate("/login", { replace: true, state: { registered: true } });
+    } catch (error) {
+      setRegisterError(
+        error.response?.status === 409
+          ? error.response.data.detail
+          : "Não foi possível concluir o cadastro."
+      );
     }
-
-    navigate("/", { replace: true });
   };
 
   return (
@@ -123,7 +130,12 @@ const Register = () => {
           <p className="text-danger text-sm mb-4">{registerError}</p>
         )}
 
-        <Button htmlType="submit" value="Cadastrar" width="w-full" />
+        <Button
+          htmlType="submit"
+          value={loading ? "Cadastrando..." : "Cadastrar"}
+          width="w-full"
+          disabled={loading}
+        />
       </form>
 
       <p className="mt-4 text-center">
