@@ -1,44 +1,101 @@
-import { PlusCircle, Search } from "lucide-react";
-import AdminLayout from "../../components/admin/AdmimLayout";
-import Input from "../../components/UI/Input";
-import Button from "../../components/UI/Button";
+import { Tag } from "lucide-react";
+import { useEffect, useState } from "react";
+
 import ProjectCard from "../../components/projects/ProjectCard";
-import { mockProjects } from "../../mocks/projects";
-import { NavLink } from "react-router-dom";
+import AdminLayout from "../../components/admin/AdmimLayout";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/UI/select";
+import RequestState from "../../components/UI/RequestState";
+
+import { useApiRequest } from "../../hooks/useApiRequest";
+import { getProjectByStatus } from "../../services/adminService";
 
 
 const ProjectOverview = () => {
+
+  const options = ["Todos", "Aprovados", "Rejeitados", "Pendentes"];
+
+  const [projects, setProjects] = useState([]);
+  const [status, setStatus] = useState(null);
+
+  const handleChangeStatus = (value) => {
+    if (value === options[0]) {
+      setStatus(null);
+    } else if (value === options[1]) {
+      setStatus("APPROVED");
+    } else if (value === options[2]) {
+      setStatus("REJECTED");
+    } else if (value === options[3]) {
+      setStatus("PENDING");
+    } else {
+      setStatus(value);
+    }
+  }
+
+  const {
+    execute: executeProject,
+    loading: projectsLoading,
+    error: projectsError
+  } = useApiRequest();
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchData = async () => {
+      const [projectResult] = await Promise.allSettled(
+        [executeProject(() => getProjectByStatus(status, controller.signal))]
+      );
+
+      if (controller.signal.aborted) return;
+
+      if (projectResult.status === "fulfilled") {
+        setProjects(projectResult.value);
+      }
+    }
+
+    fetchData();
+
+    return () => controller.abort();
+
+  }, [status, executeProject]);
+
   return(
     <AdminLayout
       breadcrumb="Gerenciar Projetos" 
       title="Gerenciar Projetos" 
       description="Consulte e gerencie os projetos da plataforma"
     >
-      <div className="w-full p-4 bg-white rounded-xl flex flex-row justify-between gap-12">
-        <div className="w-full relative">
-          <Search className="absolute bottom-2.5 right-2" />
-          <Input
-            label="Pesquisar"
-            placeholder="Pesquisar pelo nome do projeto"
-          />
+      <div className="w-full h-fit overflow-auto p-4 rounded-xl bg-white flex flex-col">
+        <div className="w-full p-4 flex flex-row">
+          <Select 
+            items={options} 
+            onValueChange={handleChangeStatus} 
+            defaultValue={options[0]}
+          >
+            <SelectTrigger className="bg-accent-foreground text-white">
+              <Tag />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-white items-center">
+              {options.map((option) => (<SelectItem key={option} value={option}>{option}</SelectItem>))}
+            </SelectContent>
+          </Select>
         </div>
-        <NavLink to="/meus-projetos/cadastrar" className="h-3/4 self-center" >
-          <Button
-            value={
-              <div className="flex flex-row gap-2 items-center">
-                <PlusCircle />
-                <p>Cadastrar</p>
-              </div>
-            }
-          />
-        </NavLink>
-      </div>
-      <div className="w-full p-8 rounded-xl bg-white grid grid-cols-2 gap-4">
-        { mockProjects.map((item) => (
-          <ProjectCard
-            {...item} 
-          />
-        ))}
+
+        <div className="w-full flex-1 grid grid-cols-2 gap-4">
+          <RequestState
+            loading={projectsLoading}
+            error={projectsError}
+            empty={projects.length === 0 && "Nenhum projeto cadastrado"}
+          >
+            {projects.map((project) => (
+              <ProjectCard
+                key={project.id}
+                {...project}
+                manage={true} 
+              />
+            ))}
+          </RequestState>
+        </div>
       </div>
     </AdminLayout>
   );

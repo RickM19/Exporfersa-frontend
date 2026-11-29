@@ -1,7 +1,7 @@
 import { api } from "../lib/axios";
 
 const getEvents = async (filters = {}, signal) => {
-  const response = await api.get("/events", {
+  const response = await api.get("/events/filter", {
     params: filters,
     signal
   });
