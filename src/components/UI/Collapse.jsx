@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ChevronDown, Filter } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/UI/select.jsx";
 
 import { cn } from "../../lib/cn";

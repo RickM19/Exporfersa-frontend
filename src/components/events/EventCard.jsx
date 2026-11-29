@@ -3,20 +3,23 @@ import Button from "../UI/Button";
 import { ArrowRight, CalendarDays, Clock, MapPin } from "lucide-react";
 import { formatDate } from "../../utils/formatDate";
 import defaultEventImage from "../../assets/kids_science_fair.jpg";
+import { getImageUrl } from "../../utils/getImageUrl";
 
 const EventCard = ({
   id,
   name,
+  category,
   startDate,
   startTime,
   endDate,
   closeTime,
-  category,
   place,
-  imageUrl,
+  image,
   manage
 }) => {
   const eventUrl = `/eventos/${id}`;
+  const imageUrl = getImageUrl(image);
+
   return (
     <>
       <div className="flex shadow-md rounded-xl max-w-150 bg-white overflow-hidden">
@@ -29,7 +32,7 @@ const EventCard = ({
         <div className="p-4 w-full">
           <div className="mb-2">
             <span className="p-1 rounded-sm bg-blue-100 text-category-exatas text-xs">
-              Evento
+              {category}
             </span>
           </div>
           <h1 className="text-l font-bold mb-2">{name}</h1>
@@ -47,9 +50,6 @@ const EventCard = ({
             <MapPin className="mr-1 size-5" />
             {place}
           </p>
-          <span className="p-1 rounded-sm bg-blue-100 text-category-exatas text-xs">
-            {category}
-          </span>
           <NavLink
             className={`text-sm text-secondary flex items-center cursor-pointer ${!manage && "p-4 border-2 border-secondary rounded-md hover:bg-secondary hover:text-white transition-all"}`}
             to={eventUrl}

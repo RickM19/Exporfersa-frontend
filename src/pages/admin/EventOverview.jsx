@@ -6,11 +6,11 @@ import AdminLayout from "../../components/admin/AdmimLayout";
 import Button from "../../components/UI/Button";
 import Input from "../../components/UI/Input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/UI/select";
-import EventCard from "../../components/events/EventCard";
+import RequestState from "../../components/UI/RequestState";
 
 import { useApiRequest } from "../../hooks/useApiRequest";
 import eventService from "../../services/eventService";
-import RequestState from "../../components/UI/RequestState";
+import EventCard from "../../components/events/EventCard";
 
 
 const initFilter = {
@@ -74,7 +74,6 @@ const EventOverview = () => {
     loading: eventsLoading,
     error: eventsError
   } = useApiRequest();
-  
 
   useEffect(() => {
     const controller = new AbortController();
@@ -97,7 +96,7 @@ const EventOverview = () => {
 
   }, [filters, executeGetEvents]);
 
-
+  
   return(
     <AdminLayout 
       breadcrumb="Gerenciar eventos" 
@@ -118,7 +117,7 @@ const EventOverview = () => {
             onValueChange={handleChangeStatus} 
             defaultValue={statusOptions[0]}
           >
-            <SelectTrigger>
+            <SelectTrigger className="bg-accent-foreground text-white">
               <Clock3 />
               <SelectValue />
             </SelectTrigger>
@@ -133,7 +132,7 @@ const EventOverview = () => {
             onValueChange={handleChangeCategory} 
             defaultValue={categoryOptions[0]}
           >
-            <SelectTrigger>
+            <SelectTrigger className="bg-accent-foreground text-white">
               <Tag />
               <SelectValue />
             </SelectTrigger>
@@ -171,6 +170,7 @@ const EventOverview = () => {
               endDate={event.dates.endDate}
               startTime={event.hours.startTime}
               closeTime={event.hours.closeTime}
+              image={event.images[0]?.imageURL}
               {...event}
               manage={true}
             />
