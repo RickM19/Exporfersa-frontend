@@ -5,17 +5,18 @@ import { formatDate } from "../../utils/formatDate";
 import defaultEventImage from "../../assets/kids_science_fair.jpg";
 
 const EventCard = ({
-  imageUrl,
-  eventId,
+  id,
   name,
   startDate,
   startTime,
   endDate,
   closeTime,
+  category,
   place,
+  imageUrl,
   manage
 }) => {
-  const eventUrl = `/eventos/${eventId}`;
+  const eventUrl = `/eventos/${id}`;
   return (
     <>
       <div className="flex shadow-md rounded-xl max-w-150 bg-white overflow-hidden">
@@ -46,6 +47,9 @@ const EventCard = ({
             <MapPin className="mr-1 size-5" />
             {place}
           </p>
+          <span className="p-1 rounded-sm bg-blue-100 text-category-exatas text-xs">
+            {category}
+          </span>
           <NavLink
             className={`text-sm text-secondary flex items-center cursor-pointer ${!manage && "p-4 border-2 border-secondary rounded-md hover:bg-secondary hover:text-white transition-all"}`}
             to={eventUrl}

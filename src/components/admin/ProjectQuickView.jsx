@@ -67,15 +67,15 @@ const ProjectQuickView = () => {
       setOption={handleChangeStatus}
       onToggle={setIsOpen}
     >
-      <div className="w-full grid-cols-2 p-4">
+      <div className="w-full grid grid-cols-2 items-stretch gap-20 py-4 px-10">
         <RequestState
           loading={projectsLoading}
           error={projectsError}
           empty={projects.length === 0 && "Nenhum projeto encontrado"}
         >
-        {projects.map((project, index) => (
+        {projects.map((project) => (
           <ProjectQuickCard
-            key={index}
+            key={project.id}
             image={project.images? project.images[0] : null}
             {...project}
           />

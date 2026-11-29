@@ -74,14 +74,14 @@ const EventQuickView = () => {
           error={eventsError}
           empty={events.length === 0 && "Nenhum evento encontrado"}
         >
-        {events.map((event, index) => (
+        {events.map((event) => (
           <EventQuickCard
-            key={index}
+            key={event.id}
             startDate={event.dates.startDate}
             endDate={event.dates.endDate}
             startTime={event.hours.startTime}
             closeTime={event.hours.closeTime}
-            image={event.images? event.images[0] : null}
+            image={event.images.length !== 0 ? `http://localhost:8080/images/${event.images[0].imageURL}` : null}
             {...event}
           />
         ))}

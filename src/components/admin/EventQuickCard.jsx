@@ -17,6 +17,7 @@ const EventQuickCard = ({
   image
 }) => {
   const eventURL = `/eventos/${id}`;
+  console.log(image)
 
   return(
     <div className="flex shadow-md rounded-xl max-w-150 bg-white overflow-hidden">
@@ -32,7 +33,7 @@ const EventQuickCard = ({
             <div className="text-xs mb-3 flex flex-col gap-2">
               <span className="flex mr-4 items-center">
                 <CalendarDays className="mr-1 size-5" />
-                {`${formatDate(startDate)} - ${formatDate(endDate)}`}
+                {`${formatDate(startDate)} ${formatDate(endDate)}`}
               </span>
               <span className="flex items-center">
                 <Clock className="mr-1 size-5" />
