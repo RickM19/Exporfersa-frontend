@@ -12,6 +12,7 @@ import RequestState from "../components/UI/RequestState";
 
 const { getProjects } = projectService;
 const { getEvents } = eventService;
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 const Home = () => {
   const [projects, setProjects] = useState([]);
@@ -119,6 +120,10 @@ const Home = () => {
                 eventName={project.eventName}
                 summary={project.summary}
                 status={project.status || "APROVADO"}
+                imageUrl={
+                  project?.images?.length &&
+                  `${API_BASE_URL}/images/${project.images[0].imageURL}`
+                }
               />
             ))}
           </GridContainer>

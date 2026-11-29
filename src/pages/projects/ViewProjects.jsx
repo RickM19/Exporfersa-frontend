@@ -9,7 +9,7 @@ import { useApiRequest } from "../../hooks/useApiRequest";
 import projectService from "../../services/projectService";
 
 const { getProjects } = projectService;
-
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 const categories = [
   { value: "CIENCIAS_AGRARIAS", label: "Ciências Agrárias" },
   { value: "ENGENHARIA", label: "Engenharia" },
@@ -136,6 +136,10 @@ const ViewProjects = () => {
                 eventName={project.eventName}
                 summary={project.summary}
                 status={project.status || "APPROVED"}
+                imageUrl={
+                  project?.images?.length &&
+                  `${API_BASE_URL}/images/${project.images[0].imageURL}`
+                }
               />
             ))}
           </GridContainer>

@@ -56,6 +56,8 @@ const getYoutubeEmbedUrl = (url) => {
   return null;
 };
 
+const API_BASE_URL = import.meta.env.VITE_API_URL;
+
 const ProjectPage = () => {
   const { id } = useParams();
   const { isAuthenticated } = useAuth();
@@ -176,7 +178,7 @@ const ProjectPage = () => {
   const videoEmbedUrl = getYoutubeEmbedUrl(project.videoURL);
 
   const category = categoryLabels[project.category] || project.category;
-
+  console.log("Imagens do projeto:", project.images);
   return (
     <main className="flex flex-col gap-8">
       {/* Cabeçalho */}
@@ -269,10 +271,10 @@ const ProjectPage = () => {
             {project.images.map((image, index) => (
               <img
                 key={index}
-                src={image}
+                src={`${API_BASE_URL}/images/${image.imageURL}`}
                 alt={`Imagem ${index + 1} do projeto ${project.projectName}`}
                 loading="lazy"
-                className="w-80 h-56 shrink-0 object-cover rounded-md"
+                className="w-80 h-56 shrink-0 object-cover rounded-md border-2 border-border shadow-accent shadow-md"
               />
             ))}
           </div>
@@ -283,25 +285,27 @@ const ProjectPage = () => {
         )}
       </section>
 
-      <ProjectComments
-        comments={comments}
-        loading={loadingComments}
-        error={commentsError}
-      >
-        <ProjectCommentsHeader />
+      {project.status === "APPROVED" && (
+        <ProjectComments
+          comments={comments}
+          loading={loadingComments}
+          error={commentsError}
+        >
+          <ProjectCommentsHeader />
 
-        {isAuthenticated && (
-          <ProjectCommentsForm
-            value={commentMessage}
-            onChange={setCommentMessage}
-            onSubmit={handleComment}
-            submitting={submittingComment}
-            error={commentError}
-          />
-        )}
+          {isAuthenticated && (
+            <ProjectCommentsForm
+              value={commentMessage}
+              onChange={setCommentMessage}
+              onSubmit={handleComment}
+              submitting={submittingComment}
+              error={commentError}
+            />
+          )}
 
-        <ProjectCommentsList />
-      </ProjectComments>
+          <ProjectCommentsList />
+        </ProjectComments>
+      )}
     </main>
   );
 };
