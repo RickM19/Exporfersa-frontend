@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
 export function ProtectedRoute({ roles }) {
-  const { user, status } = useAuth();
+  const { user, status, reason } = useAuth();
   const location = useLocation();
 
   if (status === "loading") {
@@ -19,7 +19,16 @@ export function ProtectedRoute({ roles }) {
   }
 
   if (status === "unauthenticated") {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{
+          from: location,
+          reason
+        }}
+      />
+    );
   }
 
   if (roles && !roles.includes(user.role)) {
