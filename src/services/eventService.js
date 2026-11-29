@@ -1,16 +1,25 @@
 import { api } from "../lib/axios";
 
 const getEvents = async (filters = {}, signal) => {
-  const response = await api.get("/events", {
+  const { data } = await api.get("/events", {
     params: filters,
     signal
   });
 
-  return response.data;
+  return data;
+};
+
+const getEventById = async (id, signal) => {
+  const { data } = await api.get(`/events/${id}`, {
+    signal
+  });
+
+  return data;
 };
 
 const eventService = {
-  getEvents
+  getEvents,
+  getEventById
 };
 
 export default eventService;
