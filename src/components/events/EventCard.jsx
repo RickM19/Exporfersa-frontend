@@ -52,7 +52,7 @@ const EventCard = ({
           </div>
           <p className="flex mb-2 text-xs">
             <MapPin className="mr-1 size-5" />
-            {place}
+            {place || "UFERSA"}
           </p>
           <NavLink
             className={`text-sm text-secondary flex items-center cursor-pointer ${!manage && "p-4 border-2 border-secondary rounded-md hover:bg-secondary hover:text-white transition-all"}`}
@@ -66,7 +66,7 @@ const EventCard = ({
               <NavLink className="w-1/2" to={editEventUrl}>
                 <Button width="w-full" type="secondary" value="Editar" />
               </NavLink>
-              
+
               <div className="w-1/2">
                 <Modal>
                   <Modal.Trigger>
