@@ -25,6 +25,7 @@ import Register from "../pages/auth/Register";
 import MyAccount from "../pages/MyAccount";
 import ProjectOverview from "../pages/admin/ProjectOverview";
 import EventOverview from "../pages/admin/EventOverview";
+import ViewEventProjects from "../pages/projects/ViewEventProjects";
 
 const AppRoutes = () => {
   const [events, setEvents] = useState(mockEvents);
@@ -45,6 +46,7 @@ const AppRoutes = () => {
 
           <Route path="/eventos" element={<ViewEvents events={events} />} />
           <Route path="/eventos/:id" element={<EventPage events={events} />} />
+          <Route path="/eventos/:id/projetos" element={<ViewEventProjects />} />
 
           <Route path="/projetos" element={<ViewProjects />} />
           <Route path="projetos/:id" element={<ProjectPage />} />

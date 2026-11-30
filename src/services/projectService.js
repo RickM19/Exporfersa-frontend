@@ -47,6 +47,15 @@ export const getProjectById = async (id, signal) => {
   return data;
 };
 
+const getProjectsByEventId = async (eventId, filters = {}, signal) => {
+  const response = await api.get(`/events/${eventId}/projects`, {
+    params: filters,
+    signal
+  });
+
+  return response.data;
+};
+
 export const deleteProject = async (id) => {
   await api.delete(`/projects/${id}`);
 };
@@ -59,7 +68,8 @@ const projectService = {
   getMyProjects,
   deleteProject,
   updateProject,
-  updateProjectStatus
+  updateProjectStatus,
+  getProjectsByEventId
 };
 
 export default projectService;

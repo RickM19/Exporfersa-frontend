@@ -91,7 +91,7 @@ const Home = () => {
             {events.slice(0, 3).map((event) => (
               <EventCard
                 key={event.id}
-                eventId={event.id}
+                id={event.id}
                 name={event.name}
                 startDate={event.dates.startDate}
                 endDate={event.dates.endDate}
