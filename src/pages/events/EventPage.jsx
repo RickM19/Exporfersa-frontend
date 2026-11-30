@@ -15,15 +15,11 @@ import {
   CarouselPrevious
 } from "../../components/UI/carousel";
 import defaultEventImage from "../../assets/kids_science_fair.jpg";
+import { getImageUrl } from "../../utils/getImageUrl";
 
 const { getEventById } = eventService;
 
 const EventPage = () => {
-  const images = [
-    { name: "img1", url: defaultEventImage },
-    { name: "img2", url: defaultEventImage },
-    { name: "img3", url: defaultEventImage }
-  ];
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -42,7 +38,7 @@ const EventPage = () => {
       const [eventResult] = await Promise.allSettled([
         executeEvent(() => getEventById(id, controller.signal))
       ]);
-
+      console.log(eventResult)
       if (controller.signal.aborted) return;
 
       if (eventResult.status === "fulfilled") {
@@ -102,11 +98,11 @@ const EventPage = () => {
           </section>
 
           <section className="flex gap-4">
-            {event.imagesURLs?.length > 0 ? (
+            {event.images?.length > 0 ? (
               <img
-                src={event.imagesURLs[0]}
+                src={getImageUrl(event.images[0].imageURL)}
                 alt={event.name}
-                className="rounded-md w-[50%] object-cover"
+                className="rounded-md w-[50%] object-cover h-80"
               />
             ) : (
               <img
@@ -140,9 +136,9 @@ const EventPage = () => {
               className="w-full md:max-w-md lg:max-w-[80%]"
             >
               <CarouselContent>
-                {images.map((image, index) => (
+                {event.images.map((image, index) => (
                   <CarouselItem className="basis-1/2 lg:basis-1/3" key={index}>
-                    <img src={image.url} alt={image.name} />
+                    <img className="w-80 h-40 object-cover" src={getImageUrl(image.imageURL)} alt={image.title} />
                   </CarouselItem>
                 ))}
               </CarouselContent>
