@@ -5,9 +5,8 @@ import ProjectQuickCard from "./ProjectQuickCard";
 
 import { useApiRequest } from "../../hooks/useApiRequest";
 import { getProjectByStatus } from "../../services/adminService";
-
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 const ProjectQuickView = () => {
-
   const options = ["Todos", "Aprovados", "Rejeitados", "Pendentes"];
 
   const [projects, setProjects] = useState([]);
@@ -26,7 +25,7 @@ const ProjectQuickView = () => {
     } else {
       setStatus(value);
     }
-  }
+  };
 
   const {
     execute: executeProjectByStatus,
@@ -35,33 +34,32 @@ const ProjectQuickView = () => {
   } = useApiRequest();
 
   useEffect(() => {
-
     if (!isOpen) return;
 
     const controller = new AbortController();
 
     const fetchData = async () => {
-      const [projectResult] = await Promise.allSettled(
-        [executeProjectByStatus(() => getProjectByStatus(status, controller.signal))]
-      );
+      const [projectResult] = await Promise.allSettled([
+        executeProjectByStatus(() =>
+          getProjectByStatus(status, controller.signal)
+        )
+      ]);
 
       if (controller.signal.aborted) return;
 
       if (projectResult.status === "fulfilled") {
         setProjects(projectResult.value);
       }
-    }
+    };
 
     fetchData();
 
     return () => controller.abort();
-
   }, [isOpen, status, executeProjectByStatus]);
-
-
-  return(
-    <Collapse 
-      title="Projetos" 
+  console.log(projects);
+  return (
+    <Collapse
+      title="Projetos"
       description="Consulte os projetos da plataforma"
       selectOptions={options}
       setOption={handleChangeStatus}
@@ -73,18 +71,21 @@ const ProjectQuickView = () => {
           error={projectsError}
           empty={projects.length === 0 && "Nenhum projeto encontrado"}
         >
-        {projects.map((project) => (
-          <ProjectQuickCard
-            key={project.id}
-            image={project.images? project.images[0] : null}
-            {...project}
-          />
-        ))}
+          {projects.map((project) => (
+            <ProjectQuickCard
+              key={project.id}
+              image={
+                project.images.length
+                  ? `${API_BASE_URL}/images/${project.images[0]?.imageURL}`
+                  : null
+              }
+              {...project}
+            />
+          ))}
         </RequestState>
       </div>
     </Collapse>
   );
+};
 
-}
-
-export default ProjectQuickView
+export default ProjectQuickView;

@@ -37,10 +37,27 @@ const ProjectCard = ({
   summary,
   projectId,
   handleDelete,
+  handleUpdateStatus,
   status,
   manage,
-  deleting
+  isAdmin,
+  deleting,
+  updating
 }) => {
+  const statusAction = {
+    APPROVED: {
+      label: "Aprovar",
+      description: `Tem certeza que deseja aprovar o projeto "${title}"?`,
+      buttonLabel: "Aprovar projeto",
+      buttonType: "primary"
+    },
+    REJECTED: {
+      label: "Rejeitar",
+      description: `Tem certeza que deseja rejeitar o projeto "${title}"?`,
+      buttonLabel: "Rejeitar projeto",
+      buttonType: "destructive"
+    }
+  };
   const projectUrl = `/projetos/${projectId}`;
 
   const currentStatus = statusConfig[status] ?? {
@@ -64,7 +81,7 @@ const ProjectCard = ({
             {currentCategory}
           </span>
 
-          {manage && (
+          {(manage || isAdmin) && (
             <span
               className={`p-1 rounded-sm text-xs font-medium ${currentStatus.style}`}
             >
@@ -128,6 +145,51 @@ const ProjectCard = ({
                 </Modal.Content>
               </Modal>
             </div>
+          </div>
+        )}
+        {isAdmin && status === "PENDING" && (
+          <div className="mt-2 flex gap-2">
+            {["APPROVED", "REJECTED"].map((status) => (
+              <div className="w-1/2" key={status}>
+                <Modal>
+                  <Modal.Trigger>
+                    <Button
+                      value={statusAction[status].label}
+                      type={statusAction[status].buttonType}
+                      width="w-full"
+                      disabled={updating}
+                      onClick={() => setSelectedStatus(status)}
+                    />
+                  </Modal.Trigger>
+
+                  <Modal.Content>
+                    <Modal.Header>
+                      <Modal.Title>
+                        {statusAction[status].label} projeto?
+                      </Modal.Title>
+
+                      <Modal.Description>
+                        {statusAction[status].description}
+                      </Modal.Description>
+                    </Modal.Header>
+
+                    <Modal.Footer>
+                      <Modal.Close value="Cancelar" type="secondary" />
+
+                      <Modal.Action
+                        value={statusAction[status].buttonLabel}
+                        type={statusAction[status].buttonType}
+                        onClick={() => {
+                          handleUpdateStatus(projectId, status);
+                          setSelectedStatus(null);
+                        }}
+                        disabled={updating}
+                      />
+                    </Modal.Footer>
+                  </Modal.Content>
+                </Modal>
+              </div>
+            ))}
           </div>
         )}
       </div>

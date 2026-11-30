@@ -2,15 +2,15 @@ import { cn } from "../../lib/cn";
 
 const variants = {
   primary:
-    "text-white bg-secondary border-secondary hover:bg-secondary-800 hover:border-secondary-800",
+    "text-white bg-primary border-primary hover:bg-primary-700 hover:border-primary-700",
 
   secondary:
-    "text-secondary bg-white border-secondary hover:bg-secondary hover:text-white",
+    "text-secondary bg-white border-secondary hover:bg-primary hover:text-white",
 
   destructive:
-    "text-white border-danger bg-danger hover:bg-red-800 hover:border-red-800",
+    "text-white bg-danger-600 border-danger-600 hover:bg-danger-700 hover:border-danger-700",
 
-  ghost: "text-secondary border-transparent"
+  ghost: "text-primary border-transparent hover:bg-accent"
 };
 
 const Button = ({

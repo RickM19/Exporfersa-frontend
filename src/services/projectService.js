@@ -17,6 +17,11 @@ const updateProject = async (id, projectData) => {
   return response.data;
 };
 
+const updateProjectStatus = async (id, status) => {
+  const response = await api.patch(`/projects/${id}/status`, { status });
+  return response.data;
+};
+
 const getProjects = async (filters = {}, signal) => {
   const response = await api.get("/projects", {
     params: filters,
@@ -53,7 +58,8 @@ const projectService = {
   getProjectById,
   getMyProjects,
   deleteProject,
-  updateProject
+  updateProject,
+  updateProjectStatus
 };
 
 export default projectService;
