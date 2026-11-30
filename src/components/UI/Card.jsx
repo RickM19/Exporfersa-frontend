@@ -9,7 +9,12 @@ const Card = ({
 }) => {
   return (
     <div
-      className={cn("bg-white rounded-xl p-4 shadow", width, height, className)}
+      className={cn(
+        "bg-white rounded-xl p-4 shadow",
+        width === "full" ? "w-full" : width,
+        height === "full" ? "h-full" : height,
+        className
+      )}
       {...props}
     >
       {children}
