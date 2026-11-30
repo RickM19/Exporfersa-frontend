@@ -1,6 +1,6 @@
-import { Search } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import GridContainer from "../../components/GridContainer";
 import ProjectCard from "../../components/projects/ProjectCard";
@@ -35,6 +35,7 @@ const categories = [
 
 const ViewEventProjects = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [event, setEvent] = useState(null);
   const [projects, setProjects] = useState([]);
@@ -94,6 +95,14 @@ const ViewEventProjects = () => {
     <main className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
         <span className="text-sm text-muted block">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-sm text-muted font-semibold hover:text-secondary transition-colors w-fit cursor-pointer"
+          >
+            <ArrowLeft size={16} />
+            Voltar
+          </button>
           Início / Eventos / Projetos
         </span>
 

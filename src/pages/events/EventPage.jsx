@@ -1,5 +1,5 @@
-import { useParams, Link } from "react-router-dom";
-import { CalendarDays, Clock, MapPin } from "lucide-react";
+import { useParams, Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, CalendarDays, Clock, MapPin } from "lucide-react";
 import Button from "../../components/UI/Button";
 import Card from "../../components/UI/Card";
 import { formatDate } from "../../utils/formatDate";
@@ -26,7 +26,7 @@ const EventPage = () => {
   ];
 
   const { id } = useParams();
-
+  const navigate = useNavigate();
   const [event, setEvent] = useState(null);
 
   const {
@@ -87,6 +87,14 @@ const EventPage = () => {
         <main className="flex gap-10 flex-col">
           <section className="flex flex-col gap-4">
             <span className="text-sm text-muted block">
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="flex items-center gap-2 text-sm text-muted font-semibold hover:text-secondary transition-colors w-fit cursor-pointer"
+              >
+                <ArrowLeft size={16} />
+                Voltar
+              </button>
               Início / Detalhes do evento
             </span>
 

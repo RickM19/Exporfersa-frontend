@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { User, Users, Tag, ArrowLeft } from "lucide-react";
 import GridContainer from "../../components/GridContainer";
@@ -61,6 +61,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL;
 const ProjectPage = () => {
   const { id } = useParams();
   const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   const [project, setProject] = useState(null);
   const [comments, setComments] = useState([]);
@@ -184,6 +185,14 @@ const ProjectPage = () => {
       {/* Cabeçalho */}
       <section className="flex flex-col gap-4">
         <span className="text-sm text-muted">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-sm text-muted font-semibold hover:text-secondary transition-colors w-fit cursor-pointer"
+          >
+            <ArrowLeft size={16} />
+            Voltar
+          </button>
           Início / Projetos / {project.projectName}
         </span>
 
