@@ -60,7 +60,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 const ProjectPage = () => {
   const { id } = useParams();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
 
   const [project, setProject] = useState(null);
@@ -79,6 +79,10 @@ const ProjectPage = () => {
     loading: submittingComment,
     error: commentError
   } = useApiRequest();
+
+  const { execute: executeUpdateComment } = useApiRequest();
+
+  const { execute: executeDeleteComment } = useApiRequest();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -123,6 +127,26 @@ const ProjectPage = () => {
 
       setCommentMessage("");
     } catch {}
+  };
+
+  const handleUpdateComment = async (commentId, message) => {
+    const updatedComment = await executeUpdateComment(() =>
+      commentService.update(id, commentId, message)
+    );
+
+    setComments((prev) =>
+      prev.map((comment) =>
+        comment.id === commentId ? updatedComment : comment
+      )
+    );
+
+    return updatedComment;
+  };
+
+  const handleDeleteComment = async (commentId) => {
+    await executeDeleteComment(() => commentService.remove(id, commentId));
+
+    setComments((prev) => prev.filter((comment) => comment.id !== commentId));
   };
 
   if (loading) {
@@ -299,6 +323,9 @@ const ProjectPage = () => {
           comments={comments}
           loading={loadingComments}
           error={commentsError}
+          onUpdate={handleUpdateComment}
+          onDelete={handleDeleteComment}
+          currentUserId={user?.id}
         >
           <ProjectCommentsHeader />
 
