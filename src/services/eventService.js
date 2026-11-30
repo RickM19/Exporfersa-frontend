@@ -35,12 +35,17 @@ const updateEvent = async (id, eventData) => {
   return response.data;
 };
 
+export const deleteEvent = async (id) => {
+  await api.delete(`/events/${id}`);
+};
+
 const eventService = {
   createEvent,
   addEventImage,
   getEvents,
   getEventById,
-  updateEvent
+  updateEvent,
+  deleteEvent
 };
 
 export default eventService;
