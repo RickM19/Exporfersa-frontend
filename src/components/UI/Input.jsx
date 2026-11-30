@@ -5,6 +5,7 @@ const Input = ({
   placeholder,
   value,
   handleChange,
+  multiple,
   options = [],
   ...props
 }) => {
@@ -52,6 +53,7 @@ const Input = ({
           placeholder={placeholder}
           {...(type !== "file" ? { value } : {})}
           onChange={handleChange}
+          multiple={multiple}
           {...props}
         />
       )}
