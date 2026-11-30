@@ -19,7 +19,6 @@ import { ProtectedRoute } from "../components/routes/ProtectedRoute";
 import SystemOverview from "../pages/admin/SystemOverview";
 import ManageAdvisors from "../pages/advisors/ManageAdvisors";
 import RegisterAdvisor from "../pages/advisors/RegisterAdvisor";
-import EditAdvisor from "../pages/advisors/EditAdvisor";
 import { PublicRoute } from "../components/routes/PublicRoute";
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
@@ -66,10 +65,6 @@ const AppRoutes = () => {
             <Route
               path="admin/orientadores/cadastrar"
               element={<RegisterAdvisor />}
-            />
-            <Route
-              path="admin/orientadores/:id/editar"
-              element={<EditAdvisor />}
             />
           </Route>
 

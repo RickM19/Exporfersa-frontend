@@ -4,6 +4,22 @@ export const isValidEmail = (email) =>
 export const isValidPassword = (password) =>
   /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$/.test(password);
 
+export const validateUserForm = (form) => {
+  const errors = {};
+
+  if (form.name.trim().length < 3) errors.name = "Informe o nome.";
+  if (!isValidEmail(form.email)) errors.email = "Informe um e-mail válido.";
+  if (!isValidPassword(form.password))
+    errors.password =
+      "Use 8 ou mais caracteres, com maiúscula, minúscula, número e símbolo.";
+  if (form.confirmPassword !== form.password)
+    errors.confirmPassword = "As senhas não coincidem.";
+  if (!form.confirmData)
+    errors.confirmData = "Confirme que os dados estão corretos.";
+
+  return errors;
+};
+
 export const isValidYouTubeURL = (value) => {
   try {
     const url = new URL(value);

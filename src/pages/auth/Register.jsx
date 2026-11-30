@@ -5,7 +5,7 @@ import AuthField from "../../components/auth/AuthField";
 import Button from "../../components/UI/Button";
 import { useApiRequest } from "../../hooks/useApiRequest";
 import { authService } from "../../services/authService";
-import { isValidEmail, isValidPassword } from "../../utils/validators";
+import { validateUserForm } from "../../utils/validators";
 
 const initialForm = {
   name: "",
@@ -13,22 +13,6 @@ const initialForm = {
   password: "",
   confirmPassword: "",
   confirmData: false
-};
-
-const validate = (form) => {
-  const errors = {};
-
-  if (form.name.trim().length < 3) errors.name = "Informe seu nome.";
-  if (!isValidEmail(form.email)) errors.email = "Informe um e-mail válido.";
-  if (!isValidPassword(form.password))
-    errors.password =
-      "Use 8 ou mais caracteres, com maiúscula, minúscula, número e símbolo.";
-  if (form.confirmPassword !== form.password)
-    errors.confirmPassword = "As senhas não coincidem.";
-  if (!form.confirmData)
-    errors.confirmData = "Confirme que os dados estão corretos.";
-
-  return errors;
 };
 
 const Register = () => {
@@ -47,7 +31,7 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const newErrors = validate(form);
+    const newErrors = validateUserForm(form);
     setErrors(newErrors);
     setRegisterError("");
 

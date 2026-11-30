@@ -1,5 +1,5 @@
-import { NavLink } from "react-router-dom";
-import { School, User } from "lucide-react"
+import { NavLink, useLocation } from "react-router-dom";
+import { User } from "lucide-react"
 import { useEffect, useState } from "react";
 
 import Button from "../../components/UI/Button";
@@ -12,19 +12,21 @@ import RequestState from "../../components/UI/RequestState";
 import Card from "../../components/UI/Card.jsx";
 import { getImageUrl } from "../../utils/getImageUrl.js";
 
+const roleFilters = {
+  Todos: null,
+  Administradores: "ADMIN",
+  Acadêmicos: "USER",
+  Visitantes: "GUEST"
+};
 
 const ManageAdvisors = () => {
 
-  const options = ["Todos", "ADMIN", "USER", "GUEST"];
+  const options = Object.keys(roleFilters);
+
+  const { state } = useLocation();
 
   const [users, setUsers] = useState([]);
   const [status, setStatus] = useState("Todos");
-
-  const handleChangeStatus = (value) => {
-    if (value === "ADMIN" || value === "Todos" || value === "USER" || value === "GUEST") {
-      setStatus(value);
-    }
-  }
 
   const {
     execute: executeGetUsers,
@@ -53,18 +55,19 @@ const ManageAdvisors = () => {
     
   }, [status, executeGetUsers]);
   
-  const filteredUsers = status === "Todos" ? users : users.filter((user) => user.role === status);
+  const filteredUsers = status === "Todos" ? users : users.filter((user) => user.role === roleFilters[status]);
 
 
   return (
-    <AdminLayout breadcrumb="Orientadores" title="Gerenciar orientadores" description="Adicione, edite e exclua orientadores">
+    <AdminLayout breadcrumb="Orientadores" title="Gerenciar orientadores" description="Veja os usuários e cadastre novos orientadores">
       <section className="flex flex-col gap-4 mb-5">
         <NavLink to={"/admin/orientadores/cadastrar"}>
           <Button value="Cadastrar orientador" type="primary" />
         </NavLink>
+        {state?.registered && <p className="text-success text-sm">O orientador foi cadastrado.</p>}
       </section>
       <div className="w-full flex flex-col items-stretch gap-4 p-4">
-        <Select items={options} onValueChange={handleChangeStatus} defaultValue={options[0]}>
+        <Select items={options} onValueChange={(value) => setStatus(value)} defaultValue={options[0]}>
         <SelectTrigger className={"w-1/4"}>
           <SelectValue />
         </SelectTrigger>
@@ -82,24 +85,18 @@ const ManageAdvisors = () => {
           empty={filteredUsers.length === 0 && "Nenhum usuário encontrado"}
         >
         {filteredUsers.map((user) => (
-          <Card width="full">
-            <div className="flex justify-between">
-              <div className="flex items-center">
-                {user.imageURL ?
-                <div className="w-16 mr-4 rounded-md flex items-center overflow-hidden">
-                  <img src={getImageUrl(user.imageURL)} className="object-fill"/>
-                </div> 
-                : 
-                <User className="w-16 h-12 p-2 rounded-md bg-secondary-100 text-secondary mr-4" />
-                }
-                <div>
-                  <p className="font-bold">{user.username}</p>
-                  <p className="text-muted">{user.email}</p>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button type="secondary" value="Editar" />
-                <Button type="destructive" value="Excluir" />
+          <Card key={user.id} width="full">
+            <div className="flex items-center">
+              {user.imageURL ?
+              <div className="w-16 mr-4 rounded-md flex items-center overflow-hidden">
+                <img src={getImageUrl(user.imageURL)} className="object-fill"/>
+              </div> 
+              : 
+              <User className="w-16 h-12 p-2 rounded-md bg-secondary-100 text-secondary mr-4" />
+              }
+              <div>
+                <p className="font-bold">{user.username}</p>
+                <p className="text-muted">{user.email}</p>
               </div>
             </div>
           </Card>
