@@ -12,6 +12,8 @@ import TabMenu from "../../components/UI/TabMenu/TabMenu";
 
 const { getMyProjects, deleteProject } = projectService;
 
+const API_BASE_URL = import.meta.env.VITE_API_URL;
+
 const ManageProjects = () => {
   const [projects, setProjects] = useState([]);
 
@@ -87,6 +89,10 @@ const ManageProjects = () => {
             manage={status === "PENDING"}
             handleDelete={handleDelete}
             deleting={deleting}
+            imageUrl={
+              project?.images?.length &&
+              `${API_BASE_URL}/images/${project.images[0].imageURL}`
+            }
           />
         ))}
       </GridContainer>

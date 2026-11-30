@@ -1,19 +1,62 @@
+import { useEffect, useState } from "react";
 import AdminLayout from "../../components/admin/AdmimLayout.jsx";
 import SystemStatCard from "../../components/admin/SystemStatCard.jsx";
-import EventCard from "../../components/events/EventCard.jsx";
-import ProjectCard from "../../components/projects/ProjectCard.jsx";
-import Collapse from "../../components/UI/Collapse.jsx";
-import { mockEvents } from "../../mocks/events.js";
-import { mockProjects } from "../../mocks/projects.js";
+
+import { useApiRequest } from "../../hooks/useApiRequest.js";
+import { getEventStats, getProjectStats } from "../../services/adminService.js";
+import EventQuickView from "../../components/admin/EventQuickView.jsx";
+import ProjectQuickView from "../../components/admin/ProjectQuickView.jsx";
+import AdvisorsQuickView from "../../components/admin/AdvisorQuickView.jsx";
+
 
 const SystemOverview = () => {
 
-  const randomStats = [
-    { title: "Eventos cadastrados", description: "Total de eventos da plataforma", total: 1 },
-    { title: "Projetos pendentes", description: "Considerando todos os eventos", total: 2},
-    { title: "Projetos aprovados", description: "Considerando todos os eventos", total: 15 },
-    { title: "Orientadores", description: "Considerando toda a plataforma", total: 3 }
-  ];
+  const [eventStats, setEventStats] = useState({ 
+    eventCount: 0 
+  });
+
+  const [projectStats, setProjectStats] = useState({
+    approved: 0,
+    pending: 0,
+    rejected: 0
+  });
+
+  const {
+    execute: executeEventStats,
+    loading: eventStatsLoading,
+    error: eventStatsError
+  } = useApiRequest();
+
+  const {
+    execute: exucuteProjectStats,
+    loading: projectStatsLoading,
+    error: projectStatsError
+  } = useApiRequest();
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchStatsData = async () => {
+      const [eventResult, projectResult] = await Promise.allSettled([
+        executeEventStats(() => getEventStats(controller.signal)),
+        exucuteProjectStats(() => getProjectStats(controller.signal))
+      ]);
+
+      if (controller.signal.aborted) return;
+
+      if (eventResult.status === "fulfilled") {
+        setEventStats(eventResult.value);
+      }
+
+      if (projectResult.status === "fulfilled") {
+        setProjectStats(projectResult.value);
+      }
+    };
+
+    fetchStatsData();
+
+    return () => controller.abort();
+  }, [executeEventStats, exucuteProjectStats]);
 
   return(
     <AdminLayout 
@@ -22,46 +65,46 @@ const SystemOverview = () => {
       description="Veja as estatísticas da ExporFersa e gerencie eventos e projetos." 
     >
       <div className="w-full flex flex-row gap-4">
-        { randomStats.map((element) => (
-          <SystemStatCard
-            key={element.title} 
-            title={element.title}
-            description={element.description}
-            stats={element.total}
-          />
-        ))}
+        <SystemStatCard 
+          title="Eventos" 
+          description="Total de eventos cadastrados"
+          loading={eventStatsLoading}
+          error={eventStatsError}
+          emptyMessage={"Nenhum evento cadastrado"}
+          stat={eventStats.eventCount}
+        />
+
+        <SystemStatCard 
+          title="Projetos aprovados" 
+          loading={projectStatsLoading}
+          error={projectStatsError}
+          emptyMessage="Nenhum projeto aprovado"
+          stat={projectStats.approved}
+        />
+
+        <SystemStatCard 
+          title="Projetos Rejeitados" 
+          loading={projectStatsLoading}
+          error={projectStatsError}
+          emptyMessage="Nenhum projeto rejeitado"
+          stat={projectStats.rejected}
+        />
+
+        <SystemStatCard 
+          title="Projetos pendentes"
+          loading={projectStatsLoading}
+          error={projectStatsError}
+          emptyMessage="Nenhum projeto pendente"
+          stat={projectStats.pending}
+        />
+
       </div>
-      <h2 className="font-semibold text-2xl text-primary">Gestão da plataforma</h2>
+
+      <h2 className="font-semibold text-2xl text-primary">Visualização da plataforma</h2>
       <div className="w-full gap-4 flex flex-col">
-        <Collapse title="Eventos" description="Consulte os eventos da plataforma">
-          <div className="w-full grid grid-cols-2 gap-6">
-            { mockEvents.map((item) => (
-              <EventCard 
-                eventId={item.id}
-                startDate={item.dates.startDate}
-                endDate={item.dates.endDate}
-                startTime={item.hours.startTime}
-                closeTime={item.hours.closeTime}
-                {...item} 
-              />
-            ))}
-          </div>
-        </Collapse>
-        <Collapse 
-          title="Projeto" 
-          description="Consulte e aprove projetos"
-          select={true}
-          selectOptions={["Aprovados", "Rejeitados", "Pendentes"]}
-        >
-          <div className="w-full grid grid-cols-3 gap-6">
-            { mockProjects.map((item) => (
-              <ProjectCard {...item} />
-            ))}
-          </div>
-        </Collapse>
-        <Collapse title="Orientadores" description="Consulte os orientadores da plataforma" >
-            
-        </Collapse>
+        <EventQuickView />
+        <ProjectQuickView />
+        <AdvisorsQuickView />
       </div>
     </AdminLayout>
   );

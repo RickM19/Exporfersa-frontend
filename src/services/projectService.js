@@ -1,5 +1,27 @@
 import { api } from "../lib/axios";
 
+const createProject = async (eventId, projectData) => {
+  const response = await api.post(`/events/${eventId}/projects`, projectData);
+
+  return response.data;
+};
+
+const addProjectImage = async (projectId, formData) => {
+  const response = await api.post(`/projects/${projectId}/image`, formData);
+
+  return response.data;
+};
+
+const updateProject = async (id, projectData) => {
+  const response = await api.patch(`/projects/${id}`, projectData);
+  return response.data;
+};
+
+const updateProjectStatus = async (id, status) => {
+  const response = await api.patch(`/projects/${id}/status`, { status });
+  return response.data;
+};
+
 const getProjects = async (filters = {}, signal) => {
   const response = await api.get("/projects", {
     params: filters,
@@ -30,10 +52,14 @@ export const deleteProject = async (id) => {
 };
 
 const projectService = {
+  createProject,
+  addProjectImage,
   getProjects,
   getProjectById,
   getMyProjects,
-  deleteProject
+  deleteProject,
+  updateProject,
+  updateProjectStatus
 };
 
 export default projectService;

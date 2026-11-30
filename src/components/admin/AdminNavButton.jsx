@@ -8,8 +8,8 @@ const AdminNavButton = ({name, to}) => {
       <Button 
         className={
           isActive 
-          ? "border-0 border-b-2 bg-linear-to-b from-background from-70% to-primary-300 to-100% text-primary" 
-          : "border-0 bg-background text-text-primary"
+          ? "bg-linear-to-b from-background from-80% to-primary-300 to-100% text-primary hover: cursor-default" 
+          : "border-0 bg-background text-text-primary hover:text-secondary-50"
         }
         disable={isActive.toString()}
         value={name}

@@ -21,7 +21,6 @@ const Input = ({
           id={name}
           value={value}
           onChange={handleChange}
-          required
           {...props}
         >
           <option value="" disabled>
@@ -51,7 +50,7 @@ const Input = ({
           id={name}
           type={type}
           placeholder={placeholder}
-          value={value}
+          {...(type !== "file" ? { value } : {})}
           onChange={handleChange}
           {...props}
         />

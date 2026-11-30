@@ -9,7 +9,8 @@ const Form = ({
   children,
   width,
   height,
-  onSubmit
+  onSubmit,
+  isSubmiting
 }) => {
   const navigate = useNavigate();
   return (
@@ -19,7 +20,12 @@ const Form = ({
       <form onSubmit={onSubmit}>
         <div className="flex flex-col gap-4 mb-4">{children}</div>
         <div className="flex flex-col">
-          <Button value={action} type="primary" htmlType="submit" />
+          <Button
+            value={action}
+            disabled={isSubmiting}
+            type="primary"
+            htmlType="submit"
+          />
           <Button value="Cancelar" type="ghost" onClick={() => navigate(-1)} />
         </div>
       </form>
