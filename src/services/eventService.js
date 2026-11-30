@@ -6,6 +6,12 @@ const createEvent = async (eventData) => {
   return response.data;
 };
 
+const addEventImage = async (eventId, formData) => {
+  const response = await api.post(`/events/${eventId}/image`, formData);
+
+  return response.data;
+};
+
 const getEvents = async (filters = {}, signal) => {
   const response = await api.get("/events", {
     params: filters,
@@ -29,11 +35,17 @@ const updateEvent = async (id, eventData) => {
   return response.data;
 };
 
+export const deleteEvent = async (id) => {
+  await api.delete(`/events/${id}`);
+};
+
 const eventService = {
   createEvent,
+  addEventImage,
   getEvents,
   getEventById,
-  updateEvent
+  updateEvent,
+  deleteEvent
 };
 
 export default eventService;

@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, Clock, MapPin } from "lucide-react";
 import { formatDate } from "../../utils/formatDate";
 import defaultEventImage from "../../assets/kids_science_fair.jpg";
 import { getImageUrl } from "../../utils/getImageUrl";
+import Modal from "../UI/Modal/Modal";
 
 const EventCard = ({
   id,
@@ -15,6 +16,8 @@ const EventCard = ({
   closeTime,
   place,
   image,
+  handleDelete,
+  deleting,
   manage
 }) => {
   const eventUrl = `/eventos/${id}`;
@@ -63,7 +66,41 @@ const EventCard = ({
               <NavLink className="w-1/2" to={editEventUrl}>
                 <Button width="w-full" type="secondary" value="Editar" />
               </NavLink>
-              <Button width="w-1/2" type="destructive" value="Excluir" />
+              
+              <div className="w-1/2">
+                <Modal>
+                  <Modal.Trigger>
+                    <Button
+                      disabled={deleting}
+                      value="Excluir"
+                      type="destructive"
+                      width="w-full"
+                    />
+                  </Modal.Trigger>
+
+                  <Modal.Content>
+                    <Modal.Header>
+                      <Modal.Title>Excluir evento?</Modal.Title>
+
+                      <Modal.Description>
+                        Tem certeza que deseja excluir o evento "{name}"? Essa
+                        ação não poderá ser desfeita.
+                      </Modal.Description>
+                    </Modal.Header>
+
+                    <Modal.Footer>
+                      <Modal.Close value="Cancelar" type="secondary" />
+
+                      <Modal.Action
+                        value="Excluir evento"
+                        type="destructive"
+                        loading={deleting}
+                        onClick={() => handleDelete(id)}
+                      />
+                    </Modal.Footer>
+                  </Modal.Content>
+                </Modal>
+              </div>
             </div>
           )}
         </div>

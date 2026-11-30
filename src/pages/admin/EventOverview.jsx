@@ -12,6 +12,9 @@ import { useApiRequest } from "../../hooks/useApiRequest";
 import eventService from "../../services/eventService";
 import EventCard from "../../components/events/EventCard";
 
+const { getEvents, deleteEvent } = eventService;
+
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 const initFilter = {
   status: null,
@@ -75,6 +78,12 @@ const EventOverview = () => {
     error: eventsError
   } = useApiRequest();
 
+  const {
+      execute: executeDeleteEvent,
+      loading: deleting,
+      error: deleteError
+    } = useApiRequest();
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -96,6 +105,17 @@ const EventOverview = () => {
 
   }, [filters, executeGetEvents]);
 
+  const handleDelete = async (eventId) => {
+    try {
+      await executeDeleteEvent(() => deleteEvent(eventId));
+
+      setEvents((prev) => prev.filter((event) => event.id !== eventId));
+
+      return true;
+    } catch {
+      return false;
+    }
+  };
   
   return(
     <AdminLayout 
@@ -156,7 +176,11 @@ const EventOverview = () => {
           />
         </NavLink>
       </div>
-
+      {deleteError && (
+        <p className="text-sm text-danger mb-4">
+          Não foi possível excluir o evento. Verifique se o evento já foi iniciado, ou se tem projetos vinculados.
+        </p>
+      )}
       <div className="w-full p-8 rounded-xl bg-white grid grid-cols-2 gap-4">
         <RequestState 
           loading={eventsLoading}
@@ -171,6 +195,8 @@ const EventOverview = () => {
               startTime={event.hours.startTime}
               closeTime={event.hours.closeTime}
               image={event.images[0]?.imageURL}
+              handleDelete={handleDelete}
+              deleting={deleting}
               {...event}
               manage={true}
             />

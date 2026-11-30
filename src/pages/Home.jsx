@@ -97,7 +97,8 @@ const Home = () => {
                 endDate={event.dates.endDate}
                 startTime={event.hours.startTime}
                 closeTime={event.hours.closeTime}
-                place="UFERSA"
+                image={event.images[0]?.imageURL}
+                {...event}
               />
             ))}
           </GridContainer>
