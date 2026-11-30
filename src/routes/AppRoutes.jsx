@@ -28,9 +28,8 @@ import ProjectOverview from "../pages/admin/ProjectOverview";
 import EventOverview from "../pages/admin/EventOverview";
 
 const AppRoutes = () => {
-  const [projects, setProjects] = useState(mockProjects);
   const [events, setEvents] = useState(mockEvents);
-  const [users, setUsers] = useState(mockUsers);
+
   return (
     <BrowserRouter>
       <Routes>
@@ -52,22 +51,8 @@ const AppRoutes = () => {
           <Route path="projetos/:id" element={<ProjectPage />} />
 
           <Route element={<ProtectedRoute roles={["USER", "ADMIN"]} />}>
-            <Route
-              path="/meus-projetos"
-              element={
-                <ManageProjects projects={projects} setProjects={setProjects} />
-              }
-            />
-            <Route
-              path="meus-projetos/cadastrar"
-              element={
-                <CreateProject
-                  events={events}
-                  setProjects={setProjects}
-                  projects={projects}
-                />
-              }
-            />
+            <Route path="/meus-projetos" element={<ManageProjects />} />
+            <Route path="meus-projetos/cadastrar" element={<CreateProject />} />
             <Route path="meus-projetos/:id/editar" element={<EditProject />} />
           </Route>
 
