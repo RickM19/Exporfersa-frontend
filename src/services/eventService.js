@@ -23,10 +23,17 @@ const getEventById = async (id, signal) => {
   return response.data;
 };
 
+const updateEvent = async (id, eventData) => {
+  console.log(eventData);
+  const response = await api.put(`/events/${id}`, eventData);
+  return response.data;
+};
+
 const eventService = {
   createEvent,
   getEvents,
-  getEventById
+  getEventById,
+  updateEvent
 };
 
 export default eventService;

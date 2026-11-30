@@ -95,7 +95,7 @@ const CreateEvent = () => {
       const eventId = createdEvent.id;
 
       // if (imageFiles.length === 0) {
-      //   navigate("/meus-projetos");
+      //   navigate("/admin/eventos");
       //   return;
       // }
 
