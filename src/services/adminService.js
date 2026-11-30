@@ -90,14 +90,6 @@ const addAdmin = async (form, signal) => {
     return response.data;
 }
 
-const deleteUser = async (userId, signal) => {
-    const response = await api.delete(`/user/${userId}`, {
-        signal
-    });
-
-    return response.status;
-}
-
 export {
     getEventStats,
     getEventsByStatus,
@@ -109,6 +101,5 @@ export {
     deleteEventImage,
     deleteEvent,
     getUsers,
-    addAdmin,
-    deleteUser
+    addAdmin
 }

@@ -10,7 +10,7 @@ import { getImageUrl } from "../utils/getImageUrl";
 
 const roleLabels = {
   ADMIN: "Administrador",
-  USER: "Usuário",
+  USER: "Acadêmico",
   GUEST: "Visitante"
 };
 
