@@ -1,7 +1,13 @@
 import { api } from "../lib/axios";
 
+const createEvent = async (eventData) => {
+  const response = await api.post("/events", eventData);
+
+  return response.data;
+};
+
 const getEvents = async (filters = {}, signal) => {
-  const response = await api.get("/events/filter", {
+  const response = await api.get("/events", {
     params: filters,
     signal
   });
@@ -9,8 +15,25 @@ const getEvents = async (filters = {}, signal) => {
   return response.data;
 };
 
+const getEventById = async (id, signal) => {
+  const response = await api.get(`/events/${id}`, {
+    signal
+  });
+
+  return response.data;
+};
+
+const updateEvent = async (id, eventData) => {
+  console.log(eventData);
+  const response = await api.put(`/events/${id}`, eventData);
+  return response.data;
+};
+
 const eventService = {
-  getEvents
+  createEvent,
+  getEvents,
+  getEventById,
+  updateEvent
 };
 
 export default eventService;
