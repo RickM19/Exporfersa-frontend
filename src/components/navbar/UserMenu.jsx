@@ -26,7 +26,7 @@ const UserMenu = () => {
         <UserRound size={22} />
 
         <span className="text-sm font-medium">
-          {user?.username.split(" ")[0]}
+          {user?.username?.split(" ")[0]}
         </span>
 
         <ChevronDown
@@ -64,19 +64,20 @@ const UserMenu = () => {
               <UserRound size={17} />
               Minha conta
             </NavLink>
-
-            <NavLink
-              to="meus-projetos"
-              role="menuitem"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center gap-3 px-4 py-3
+            {user?.role !== "GUEST" && (
+              <NavLink
+                to="meus-projetos"
+                role="menuitem"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-3 px-4 py-3
                 text-sm text-text-secondary
                 hover:bg-surface-secondary hover:text-text-primary
                 transition-colors"
-            >
-              <FolderKanban size={17} />
-              Meus projetos
-            </NavLink>
+              >
+                <FolderKanban size={17} />
+                Meus projetos
+              </NavLink>
+            )}
 
             <div className="h-px bg-border mx-2" />
 

@@ -3,8 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout";
 import AuthField from "../../components/auth/AuthField";
 import Button from "../../components/UI/Button";
-import { useAuth } from "../../hooks/useAuth";
-import { isValidEmail } from "../../utils/validators";
+import { useApiRequest } from "../../hooks/useApiRequest";
+import { authService } from "../../services/authService";
+import { validateUserForm } from "../../utils/validators";
 
 const initialForm = {
   name: "",
@@ -14,23 +15,8 @@ const initialForm = {
   confirmData: false
 };
 
-const validate = (form) => {
-  const errors = {};
-
-  if (form.name.trim().length < 3) errors.name = "Informe seu nome.";
-  if (!isValidEmail(form.email)) errors.email = "Informe um e-mail válido.";
-  if (form.password.length < 6)
-    errors.password = "A senha deve ter pelo menos 6 caracteres.";
-  if (form.confirmPassword !== form.password)
-    errors.confirmPassword = "As senhas não coincidem.";
-  if (!form.confirmData)
-    errors.confirmData = "Confirme que os dados estão corretos.";
-
-  return errors;
-};
-
 const Register = () => {
-  const { register } = useAuth();
+  const { execute, loading } = useApiRequest();
   const navigate = useNavigate();
 
   const [form, setForm] = useState(initialForm);
@@ -42,34 +28,39 @@ const Register = () => {
     setForm({ ...form, [name]: type === "checkbox" ? checked : value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const newErrors = validate(form);
+    const newErrors = validateUserForm(form);
     setErrors(newErrors);
     setRegisterError("");
 
     if (Object.keys(newErrors).length > 0) return;
 
-    const result = register({
-      username: form.name,
-      email: form.email,
-      password: form.password
-    });
+    try {
+      await execute(() =>
+        authService.register({
+          username: form.name.trim(),
+          email: form.email.trim(),
+          password: form.password
+        })
+      );
 
-    if (!result.success) {
-      setRegisterError(result.message);
-      return;
+      navigate("/login", { replace: true, state: { registered: true } });
+    } catch (error) {
+      setRegisterError(
+        error.response?.status === 409
+          ? error.response.data.detail
+          : "Não foi possível concluir o cadastro."
+      );
     }
-
-    navigate("/", { replace: true });
   };
 
   return (
     <AuthLayout
-      breadcrumb="Cadastro de visitante"
-      title="Cadastro de visitante"
-      description="Crie sua conta de visitante."
+      breadcrumb="Cadastro de usuário"
+      title="Cadastro de usuário"
+      description="Crie sua conta aqui."
     >
       <form onSubmit={handleSubmit} noValidate>
         <AuthField
@@ -82,7 +73,7 @@ const Register = () => {
         />
         <AuthField
           id="email"
-          label="Email"
+          label="Email / Email Institucional"
           type="email"
           placeholder="Digite seu email"
           value={form.email}
@@ -120,12 +111,15 @@ const Register = () => {
         <p className="mt-1 min-h-5 text-xs text-danger">{errors.confirmData}</p>
 
         {registerError && (
-          <p className="mb-4 rounded-md bg-danger-50 p-3 text-sm text-danger">
-            {registerError}
-          </p>
+          <p className="text-danger text-sm mb-4">{registerError}</p>
         )}
 
-        <Button htmlType="submit" value="Cadastrar visitante" width="w-full" />
+        <Button
+          htmlType="submit"
+          value={loading ? "Cadastrando..." : "Cadastrar"}
+          width="w-full"
+          disabled={loading}
+        />
       </form>
 
       <p className="mt-4 text-center">

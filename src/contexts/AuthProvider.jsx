@@ -1,136 +1,147 @@
-import { useState } from "react";
+import { useCallback, useEffect, useReducer, useRef } from "react";
+
+import { authService } from "../services/authService";
+import { tokenStorage } from "../services/tokenStorage";
 import { AuthContext } from "./AuthContext";
-import { mockUsers } from "../mocks/users";
+import { setUnauthorizedHandler } from "../lib/axios";
 
-const STORAGE_KEY = "exporfersa:user";
-// Usuários criados pela tela de cadastro (apenas enquanto a auth é mockada)
-const REGISTERED_USERS_KEY = "exporfersa:registered-users";
-
-const getRegisteredUsers = () => {
-  try {
-    const stored = JSON.parse(localStorage.getItem(REGISTERED_USERS_KEY));
-
-    return Array.isArray(stored) ? stored : [];
-  } catch {
-    return [];
-  }
+const initialState = {
+  user: null,
+  status: "loading",
+  reason: null
 };
 
-const getAllUsers = () => [...mockUsers, ...getRegisteredUsers()];
+function authReducer(state, action) {
+  switch (action.type) {
+    case "AUTHENTICATED":
+      return {
+        user: action.payload,
+        status: "authenticated",
+        reason: null
+      };
 
-const getInitialUser = () => {
-  try {
-    const userId = localStorage.getItem(STORAGE_KEY);
+    case "UNAUTHENTICATED":
+      return {
+        user: null,
+        status: "unauthenticated",
+        reason: action.payload ?? null
+      };
 
-    if (!userId) return null;
+    case "USER_UPDATED":
+      return state.user ? { ...state, user: action.payload } : state;
 
-    const foundUser = getAllUsers().find((user) => user.id === userId);
+    case "ERROR":
+      return {
+        ...state,
+        status: "error"
+      };
 
-    if (!foundUser) {
-      localStorage.removeItem(STORAGE_KEY);
-      return null;
-    }
-
-    const { password, ...authenticatedUser } = foundUser;
-
-    return authenticatedUser;
-  } catch {
-    return null;
+    default:
+      return state;
   }
-};
+}
 
-const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(getInitialUser);
+export function AuthProvider({ children }) {
+  const [state, dispatch] = useReducer(authReducer, initialState);
 
-  const login = (email, password) => {
-    const foundUser = getAllUsers().find(
-      (user) =>
-        user.email.toLowerCase() === email.trim().toLowerCase() &&
-        user.password === password
-    );
+  const logoutRef = useRef(false);
 
-    if (!foundUser) {
-      return {
-        success: false,
-        message: "E-mail ou senha inválidos."
-      };
-    }
+  const logout = useCallback((reason = null) => {
+    if (logoutRef.current) return;
 
-    try {
-      localStorage.setItem(STORAGE_KEY, foundUser.id);
-    } catch {
-      return {
-        success: false,
-        message: "Não foi possível iniciar a sessão."
-      };
-    }
+    logoutRef.current = true;
 
-    const { password: _, ...authenticatedUser } = foundUser;
+    tokenStorage.remove();
 
-    setUser(authenticatedUser);
+    dispatch({
+      type: "UNAUTHENTICATED",
+      payload: reason
+    });
+  }, []);
 
-    return { success: true };
-  };
+  useEffect(() => {
+    setUnauthorizedHandler(() => logout("session-expired"));
 
-  const register = ({ username, email, password }) => {
-    const normalizedEmail = email.trim().toLowerCase();
-
-    const emailInUse = getAllUsers().some(
-      (user) => user.email.toLowerCase() === normalizedEmail
-    );
-
-    if (emailInUse) {
-      return {
-        success: false,
-        message: "Já existe uma conta com este e-mail."
-      };
-    }
-
-    const newUser = {
-      id: crypto.randomUUID(),
-      email: normalizedEmail,
-      username: username.trim(),
-      password,
-      role: "USER"
+    return () => {
+      setUnauthorizedHandler(null);
     };
+  }, [logout]);
+
+  const login = useCallback(async (credentials) => {
+    const data = await authService.login(credentials);
+
+    tokenStorage.set(data.token);
+    logoutRef.current = false;
 
     try {
-      localStorage.setItem(
-        REGISTERED_USERS_KEY,
-        JSON.stringify([...getRegisteredUsers(), newUser])
-      );
-      localStorage.setItem(STORAGE_KEY, newUser.id);
-    } catch {
-      return {
-        success: false,
-        message: "Não foi possível concluir o cadastro."
-      };
+      const user = await authService.getCurrentUser();
+
+      dispatch({
+        type: "AUTHENTICATED",
+        payload: user
+      });
+
+      return user;
+    } catch (error) {
+      if (error.response?.status !== 401) {
+        dispatch({ type: "ERROR" });
+      }
+
+      throw error;
+    }
+  }, []);
+
+  const setUser = useCallback((user) => {
+    dispatch({
+      type: "USER_UPDATED",
+      payload: user
+    });
+  }, []);
+
+  const initializeAuth = useCallback(async (signal) => {
+    const token = tokenStorage.get();
+
+    if (!token) {
+      dispatch({ type: "UNAUTHENTICATED" });
+      return;
     }
 
-    const { password: _, ...authenticatedUser } = newUser;
-
-    setUser(authenticatedUser);
-
-    return { success: true };
-  };
-
-  const logout = () => {
     try {
-      localStorage.removeItem(STORAGE_KEY);
-    } finally {
-      setUser(null);
+      const user = await authService.getCurrentUser({
+        signal
+      });
+
+      dispatch({
+        type: "AUTHENTICATED",
+        payload: user
+      });
+    } catch (error) {
+      if (signal.aborted) return;
+
+      if (error.response?.status !== 401) {
+        dispatch({ type: "ERROR" });
+      }
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    initializeAuth(controller.signal);
+
+    return () => controller.abort();
+  }, [initializeAuth]);
 
   const value = {
-    user,
-    isAuthenticated: Boolean(user),
+    user: state.user,
+    status: state.status,
+    reason: state.reason,
+    isAuthenticated: state.status === "authenticated",
+    isLoading: state.status === "loading",
     login,
-    register,
+    setUser,
     logout
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
-
-export { AuthProvider };
+}
