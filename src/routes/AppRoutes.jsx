@@ -1,8 +1,4 @@
-import { useState } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { mockProjects } from "../mocks/projects";
-import { mockEvents } from "../mocks/events";
-import { mockUsers } from "../mocks/users";
 import { Content } from "../components/Content";
 import CreateEvent from "../pages/events/CreateEvent";
 import { NotFound } from "../pages/NotFound";
@@ -28,8 +24,6 @@ import EventOverview from "../pages/admin/EventOverview";
 import ViewEventProjects from "../pages/projects/ViewEventProjects";
 
 const AppRoutes = () => {
-  const [events, setEvents] = useState(mockEvents);
-
   return (
     <BrowserRouter>
       <Routes>
@@ -44,8 +38,8 @@ const AppRoutes = () => {
             <Route path="perfil" element={<MyAccount />} />
           </Route>
 
-          <Route path="/eventos" element={<ViewEvents events={events} />} />
-          <Route path="/eventos/:id" element={<EventPage events={events} />} />
+          <Route path="/eventos" element={<ViewEvents />} />
+          <Route path="/eventos/:id" element={<EventPage />} />
           <Route path="/eventos/:id/projetos" element={<ViewEventProjects />} />
 
           <Route path="/projetos" element={<ViewProjects />} />
