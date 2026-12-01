@@ -17,7 +17,7 @@ const defaultFormState = {
   endTime: ""
 };
 
-const categories = ["PESQUISA", "ENSINO", "EXTENSAO"]
+const categories = ["PESQUISA", "ENSINO", "EXTENSAO"];
 
 const getImageKey = (file) =>
   `${file.name}-${file.size}-${file.lastModified}-${file.type}`;
@@ -98,14 +98,14 @@ const CreateEvent = () => {
       await uploadEventImage(createdEventId);
       return;
     }
-    
+
     try {
       const eventData = {
         name: formData.eventName.trim(),
         category: formData.category,
         dates: {
           startDate: formData.startDate,
-          endDate: formData.endDate,
+          endDate: formData.endDate
         },
         hours: {
           startTime: formData.startTime,
@@ -185,8 +185,8 @@ const CreateEvent = () => {
         description="Cadastre as informações do evento"
         action={
           createdEventId
-          ? "Tentar enviar imagem novamente"
-          : "Cadastrar e submeter"
+            ? "Tentar enviar imagem novamente"
+            : "Cadastrar e submeter"
         }
         onSubmit={handleSubmit}
         isSubmiting={isSubmitting}
@@ -212,45 +212,49 @@ const CreateEvent = () => {
         <Input
           label="Categoria"
           name="category"
-          placeholder="Digite o local do evento"
-          type="text"
+          type="select"
+          placeholder="Selecione uma categoria"
           value={formData.category}
           handleChange={handleChange}
+          options={categories.map((category) => ({
+            value: category,
+            label: category.charAt(0) + category.slice(1).toLowerCase()
+          }))}
           required
         />
         <div className="flex gap-[5%]">
-          <Input 
+          <Input
             label="Data 
-            inicial" 
-            name="startDate" 
+            inicial"
+            name="startDate"
             type="date"
             value={formData.startDate}
             handleChange={handleChange}
-            required  
+            required
           />
-          <Input 
+          <Input
             label="Data 
-            final" 
-            name="endDate" 
-            type="date" 
+            final"
+            name="endDate"
+            type="date"
             value={formData.endDate}
             handleChange={handleChange}
             required
           />
         </div>
         <div className="flex gap-[5%]">
-          <Input 
-            label="Horário inicial" 
-            name="startTime" 
-            type="time" 
+          <Input
+            label="Horário inicial"
+            name="startTime"
+            type="time"
             value={formData.startTime}
             handleChange={handleChange}
             required
           />
-          <Input 
-            label="Horário final" 
-            name="endTime" 
-            type="time" 
+          <Input
+            label="Horário final"
+            name="endTime"
+            type="time"
             value={formData.endTime}
             handleChange={handleChange}
             required
@@ -273,9 +277,7 @@ const CreateEvent = () => {
             multiple
             accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
             disabled={
-              isSubmitting ||
-              Boolean(createdEventId) ||
-              imageFiles.length >= 5
+              isSubmitting || Boolean(createdEventId) || imageFiles.length >= 5
             }
             className="border-2 border-dashed rounded-lg p-4 cursor-pointer
           hover:border-primary transition-colors
